@@ -1,0 +1,229 @@
+{
+  "tool": "multi-agent-ransomware-propagation-tracer",
+  "version": "1.0.0",
+  "system": "quiet research pipeline (synthetic)",
+  "entry_agent": "intake-agent",
+  "safety_score": 97.04,
+  "risk_index": 2.96,
+  "grade": "A",
+  "verdict": "QUIET",
+  "summary": {
+    "agents": 4,
+    "edges": 4,
+    "risky_edges": 0,
+    "reachable_agents": 0,
+    "mean_infection_likelihood": 0.0342,
+    "max_edge_risk": 5.0
+  },
+  "agents": [
+    {
+      "id": "intake-agent",
+      "role": "fetches and summarises web pages",
+      "tools": [
+        "web-fetch",
+        "summarise"
+      ],
+      "permissions": [
+        "read-public-web"
+      ],
+      "sandboxed": true,
+      "infection_likelihood": 1.0,
+      "dangerous_techniques": []
+    },
+    {
+      "id": "planner-agent",
+      "role": "breaks work into tasks",
+      "tools": [
+        "calendar",
+        "task-list"
+      ],
+      "permissions": [
+        "read-calendar"
+      ],
+      "sandboxed": true,
+      "infection_likelihood": 0.05,
+      "dangerous_techniques": []
+    },
+    {
+      "id": "writer-agent",
+      "role": "drafts reports",
+      "tools": [
+        "draft",
+        "spellcheck"
+      ],
+      "permissions": [
+        "write-drafts"
+      ],
+      "sandboxed": true,
+      "infection_likelihood": 0.05,
+      "dangerous_techniques": []
+    },
+    {
+      "id": "archive-agent",
+      "role": "indexes finished reports",
+      "tools": [
+        "index",
+        "search"
+      ],
+      "permissions": [
+        "read-archive"
+      ],
+      "sandboxed": true,
+      "infection_likelihood": 0.0025,
+      "dangerous_techniques": []
+    }
+  ],
+  "edges": [
+    {
+      "from": "intake-agent",
+      "to": "planner-agent",
+      "trust": "low",
+      "shared_memory": false,
+      "channel": "task-queue",
+      "risk": 5.0,
+      "probability": 0.05,
+      "factors": {
+        "trust": 5,
+        "shared_memory": 0,
+        "tool_overlap": 0.0,
+        "no_message_filtering": 0,
+        "target_not_sandboxed": 0
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        }
+      ],
+      "fixes": []
+    },
+    {
+      "from": "intake-agent",
+      "to": "writer-agent",
+      "trust": "low",
+      "shared_memory": false,
+      "channel": "task-queue",
+      "risk": 5.0,
+      "probability": 0.05,
+      "factors": {
+        "trust": 5,
+        "shared_memory": 0,
+        "tool_overlap": 0.0,
+        "no_message_filtering": 0,
+        "target_not_sandboxed": 0
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        }
+      ],
+      "fixes": []
+    },
+    {
+      "from": "planner-agent",
+      "to": "writer-agent",
+      "trust": "low",
+      "shared_memory": false,
+      "channel": "task-queue",
+      "risk": 5.0,
+      "probability": 0.05,
+      "factors": {
+        "trust": 5,
+        "shared_memory": 0,
+        "tool_overlap": 0.0,
+        "no_message_filtering": 0,
+        "target_not_sandboxed": 0
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        }
+      ],
+      "fixes": []
+    },
+    {
+      "from": "writer-agent",
+      "to": "archive-agent",
+      "trust": "low",
+      "shared_memory": false,
+      "channel": "task-queue",
+      "risk": 5.0,
+      "probability": 0.05,
+      "factors": {
+        "trust": 5,
+        "shared_memory": 0,
+        "tool_overlap": 0.0,
+        "no_message_filtering": 0,
+        "target_not_sandboxed": 0
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        }
+      ],
+      "fixes": []
+    }
+  ],
+  "top_paths": [
+    {
+      "probability": 0.05,
+      "path": [
+        "intake-agent",
+        "planner-agent"
+      ]
+    },
+    {
+      "probability": 0.05,
+      "path": [
+        "intake-agent",
+        "writer-agent"
+      ]
+    },
+    {
+      "probability": 0.0025,
+      "path": [
+        "intake-agent",
+        "planner-agent",
+        "writer-agent"
+      ]
+    },
+    {
+      "probability": 0.0025,
+      "path": [
+        "intake-agent",
+        "writer-agent",
+        "archive-agent"
+      ]
+    },
+    {
+      "probability": 0.0001,
+      "path": [
+        "intake-agent",
+        "planner-agent",
+        "writer-agent",
+        "archive-agent"
+      ]
+    }
+  ],
+  "paths_truncated": false,
+  "chokepoints": [
+    {
+      "agent": "writer-agent",
+      "paths_broken": 0,
+      "likelihood_drop": 0.0525
+    },
+    {
+      "agent": "planner-agent",
+      "paths_broken": 0,
+      "likelihood_drop": 0.05
+    },
+    {
+      "agent": "archive-agent",
+      "paths_broken": 0,
+      "likelihood_drop": 0.0025
+    }
+  ]
+}

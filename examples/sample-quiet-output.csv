@@ -1,0 +1,5 @@
+from,to,trust,shared_memory,risk,probability,trust_points,shared_memory_points,tool_overlap_points,no_filtering_points,no_sandbox_points,mitre_attack,first_fix
+intake-agent,planner-agent,low,false,5.0,0.05,5,0,0.0,0,0,T1021,
+intake-agent,writer-agent,low,false,5.0,0.05,5,0,0.0,0,0,T1021,
+planner-agent,writer-agent,low,false,5.0,0.05,5,0,0.0,0,0,T1021,
+writer-agent,archive-agent,low,false,5.0,0.05,5,0,0.0,0,0,T1021,

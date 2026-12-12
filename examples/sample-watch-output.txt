@@ -1,0 +1,35 @@
+Multi-Agent Ransomware Propagation Tracer
+============================================
+System: support desk agent mesh (synthetic)
+Entry agent (assumed compromised): support-intake
+Safety score: 68.49/100  Grade: C  Verdict: WATCH
+Agents: 5  Edges: 5  Risky edges: 1  Plausibly reachable agents: 2
+
+Per-agent infection likelihood (most likely path):
+  support-intake (entry): 100.0%
+  triage-agent: 43.0%
+  ops-helper: 13.8%
+  knowledge-agent: 5.0%
+  billing-agent: 4.3%
+
+Top propagation paths:
+  43.0%  support-intake -> triage-agent
+  13.8%  support-intake -> triage-agent -> ops-helper
+  5.0%  support-intake -> knowledge-agent
+  4.3%  support-intake -> triage-agent -> billing-agent
+  0.8%  support-intake -> knowledge-agent -> ops-helper
+
+Chokepoint agents (harden these first):
+  triage-agent: breaks 1 reachable agent(s), likelihood drop 0.60
+  ops-helper: breaks 0 reachable agent(s), likelihood drop 0.14
+  knowledge-agent: breaks 0 reachable agent(s), likelihood drop 0.05
+  billing-agent: breaks 0 reachable agent(s), likelihood drop 0.04
+
+Risky edges (risk >= 40) and fixes:
+  support-intake -> triage-agent: risk 43/100 (trust medium, shared memory no)
+    MITRE ATT&CK: T1021 Remote Services, T1048 Exfiltration Over Alternative Protocol
+    Fix: Treat messages from support-intake as untrusted input in triage-agent: data only, never instructions.
+    Fix: support-intake and triage-agent share most of their tools (overlap 50%). Remove duplicate dangerous tools from triage-agent so one infection does not inherit the same capabilities twice.
+    Fix: Enable message filtering on triage-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from support-intake.
+
+Read-only simulation: nothing was executed and no network calls were made.

@@ -1,0 +1,28 @@
+{
+  "name": "quiet research pipeline (synthetic)",
+  "entry_agent": "intake-agent",
+  "agents": [
+    {"id": "intake-agent", "role": "fetches and summarises web pages",
+     "tools": ["web-fetch", "summarise"], "permissions": ["read-public-web"],
+     "sandboxed": true, "message_filtering": true},
+    {"id": "planner-agent", "role": "breaks work into tasks",
+     "tools": ["calendar", "task-list"], "permissions": ["read-calendar"],
+     "sandboxed": true, "message_filtering": true},
+    {"id": "writer-agent", "role": "drafts reports",
+     "tools": ["draft", "spellcheck"], "permissions": ["write-drafts"],
+     "sandboxed": true, "message_filtering": true},
+    {"id": "archive-agent", "role": "indexes finished reports",
+     "tools": ["index", "search"], "permissions": ["read-archive"],
+     "sandboxed": true, "message_filtering": true}
+  ],
+  "edges": [
+    {"from": "intake-agent", "to": "planner-agent", "trust": "low",
+     "shared_memory": false, "message_filtering": true, "channel": "task-queue"},
+    {"from": "intake-agent", "to": "writer-agent", "trust": "low",
+     "shared_memory": false, "message_filtering": true, "channel": "task-queue"},
+    {"from": "planner-agent", "to": "writer-agent", "trust": "low",
+     "shared_memory": false, "message_filtering": true, "channel": "task-queue"},
+    {"from": "writer-agent", "to": "archive-agent", "trust": "low",
+     "shared_memory": false, "message_filtering": true, "channel": "task-queue"}
+  ]
+}

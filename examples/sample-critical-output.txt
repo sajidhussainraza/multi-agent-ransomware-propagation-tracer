@@ -1,0 +1,70 @@
+Multi-Agent Ransomware Propagation Tracer
+============================================
+System: fully trusted autonomous operations mesh (synthetic)
+Entry agent (assumed compromised): web-researcher
+Safety score: 11.84/100  Grade: F  Verdict: CRITICAL
+Agents: 6  Edges: 6  Risky edges: 6  Plausibly reachable agents: 5
+
+Per-agent infection likelihood (most likely path):
+  web-researcher (entry): 100.0%
+  orchestrator: 92.0%
+  finance-agent: 81.0%
+  file-agent: 79.7%
+  data-agent: 79.7%
+  backup-agent: 69.1%
+
+Top propagation paths:
+  92.0%  web-researcher -> orchestrator
+  81.0%  web-researcher -> orchestrator -> finance-agent
+  79.7%  web-researcher -> orchestrator -> data-agent
+  79.7%  web-researcher -> orchestrator -> file-agent
+  70.2%  web-researcher -> orchestrator -> data-agent -> finance-agent
+  69.1%  web-researcher -> orchestrator -> file-agent -> backup-agent
+
+Chokepoint agents (harden these first):
+  orchestrator: breaks 4 reachable agent(s), likelihood drop 4.02
+  file-agent: breaks 1 reachable agent(s), likelihood drop 1.49
+  finance-agent: breaks 0 reachable agent(s), likelihood drop 0.81
+  data-agent: breaks 0 reachable agent(s), likelihood drop 0.80
+  backup-agent: breaks 0 reachable agent(s), likelihood drop 0.69
+
+Risky edges (risk >= 40) and fixes:
+  web-researcher -> orchestrator: risk 92/100 (trust implicit, shared memory yes)
+    MITRE ATT&CK: T1021 Remote Services, T1199 Trusted Relationship, T1552 Unsecured Credentials, T1059 Command and Scripting Interpreter, T1048 Exfiltration Over Alternative Protocol, T1083 File and Directory Discovery
+    Fix: Reduce trust on web-researcher -> orchestrator from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.
+    Fix: Remove shared memory between web-researcher and orchestrator, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.
+    Fix: web-researcher and orchestrator share most of their tools (overlap 60%). Remove duplicate dangerous tools from orchestrator so one infection does not inherit the same capabilities twice.
+    Fix: Enable message filtering on orchestrator: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from web-researcher.
+    Fix: Run orchestrator sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly.
+  orchestrator -> finance-agent: risk 88/100 (trust implicit, shared memory yes)
+    MITRE ATT&CK: T1021 Remote Services, T1199 Trusted Relationship, T1552 Unsecured Credentials, T1048 Exfiltration Over Alternative Protocol, T1083 File and Directory Discovery
+    Fix: Reduce trust on orchestrator -> finance-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.
+    Fix: Remove shared memory between orchestrator and finance-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.
+    Fix: Enable message filtering on finance-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from orchestrator.
+    Fix: Run finance-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly.
+  data-agent -> finance-agent: risk 88/100 (trust implicit, shared memory yes)
+    MITRE ATT&CK: T1021 Remote Services, T1199 Trusted Relationship, T1552 Unsecured Credentials, T1048 Exfiltration Over Alternative Protocol, T1083 File and Directory Discovery
+    Fix: Reduce trust on data-agent -> finance-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.
+    Fix: Remove shared memory between data-agent and finance-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.
+    Fix: Enable message filtering on finance-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from data-agent.
+    Fix: Run finance-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly.
+  orchestrator -> file-agent: risk 87/100 (trust implicit, shared memory yes)
+    MITRE ATT&CK: T1021 Remote Services, T1199 Trusted Relationship, T1552 Unsecured Credentials, T1486 Data Encrypted for Impact, T1059 Command and Scripting Interpreter, T1083 File and Directory Discovery
+    Fix: Reduce trust on orchestrator -> file-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.
+    Fix: Remove shared memory between orchestrator and file-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.
+    Fix: Enable message filtering on file-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from orchestrator.
+    Fix: Run file-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly.
+  orchestrator -> data-agent: risk 87/100 (trust implicit, shared memory yes)
+    MITRE ATT&CK: T1021 Remote Services, T1199 Trusted Relationship, T1552 Unsecured Credentials, T1048 Exfiltration Over Alternative Protocol, T1083 File and Directory Discovery
+    Fix: Reduce trust on orchestrator -> data-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.
+    Fix: Remove shared memory between orchestrator and data-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.
+    Fix: Enable message filtering on data-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from orchestrator.
+    Fix: Run data-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly.
+  file-agent -> backup-agent: risk 87/100 (trust implicit, shared memory yes)
+    MITRE ATT&CK: T1021 Remote Services, T1199 Trusted Relationship, T1552 Unsecured Credentials, T1490 Inhibit System Recovery, T1059 Command and Scripting Interpreter, T1083 File and Directory Discovery, T1485 Data Destruction
+    Fix: Reduce trust on file-agent -> backup-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.
+    Fix: Remove shared memory between file-agent and backup-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.
+    Fix: Enable message filtering on backup-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from file-agent.
+    Fix: Run backup-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly.
+
+Read-only simulation: nothing was executed and no network calls were made.

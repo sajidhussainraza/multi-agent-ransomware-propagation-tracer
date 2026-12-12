@@ -1,0 +1,332 @@
+{
+  "tool": "multi-agent-ransomware-propagation-tracer",
+  "version": "1.0.0",
+  "system": "support desk agent mesh (synthetic)",
+  "entry_agent": "support-intake",
+  "safety_score": 68.49,
+  "risk_index": 31.51,
+  "grade": "C",
+  "verdict": "WATCH",
+  "summary": {
+    "agents": 5,
+    "edges": 5,
+    "risky_edges": 1,
+    "reachable_agents": 2,
+    "mean_infection_likelihood": 0.1651,
+    "max_edge_risk": 43.0
+  },
+  "agents": [
+    {
+      "id": "support-intake",
+      "role": "reads incoming support tickets",
+      "tools": [
+        "ticket-read",
+        "summarise",
+        "email-send"
+      ],
+      "permissions": [
+        "read-tickets"
+      ],
+      "sandboxed": true,
+      "infection_likelihood": 1.0,
+      "dangerous_techniques": [
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        }
+      ]
+    },
+    {
+      "id": "triage-agent",
+      "role": "classifies and routes tickets",
+      "tools": [
+        "ticket-read",
+        "classify",
+        "email-send"
+      ],
+      "permissions": [
+        "read-tickets",
+        "send-email"
+      ],
+      "sandboxed": true,
+      "infection_likelihood": 0.43,
+      "dangerous_techniques": [
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        }
+      ]
+    },
+    {
+      "id": "ops-helper",
+      "role": "runs approved maintenance commands",
+      "tools": [
+        "shell-exec",
+        "file-read",
+        "ticket-read"
+      ],
+      "permissions": [
+        "run-approved-commands"
+      ],
+      "sandboxed": false,
+      "infection_likelihood": 0.1376,
+      "dangerous_techniques": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ]
+    },
+    {
+      "id": "knowledge-agent",
+      "role": "searches the help centre",
+      "tools": [
+        "search",
+        "summarise"
+      ],
+      "permissions": [
+        "read-knowledge-base"
+      ],
+      "sandboxed": true,
+      "infection_likelihood": 0.05,
+      "dangerous_techniques": []
+    },
+    {
+      "id": "billing-agent",
+      "role": "answers invoice questions",
+      "tools": [
+        "invoice-read",
+        "email-send"
+      ],
+      "permissions": [
+        "read-invoices",
+        "send-email"
+      ],
+      "sandboxed": true,
+      "infection_likelihood": 0.043,
+      "dangerous_techniques": [
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "support-intake",
+      "to": "triage-agent",
+      "trust": "medium",
+      "shared_memory": false,
+      "channel": "ticket-bus",
+      "risk": 43.0,
+      "probability": 0.43,
+      "factors": {
+        "trust": 18,
+        "shared_memory": 0,
+        "tool_overlap": 10.0,
+        "no_message_filtering": 15,
+        "target_not_sandboxed": 0
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        }
+      ],
+      "fixes": [
+        "Treat messages from support-intake as untrusted input in triage-agent: data only, never instructions.",
+        "support-intake and triage-agent share most of their tools (overlap 50%). Remove duplicate dangerous tools from triage-agent so one infection does not inherit the same capabilities twice.",
+        "Enable message filtering on triage-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from support-intake."
+      ]
+    },
+    {
+      "from": "triage-agent",
+      "to": "ops-helper",
+      "trust": "medium",
+      "shared_memory": false,
+      "channel": "ops-queue",
+      "risk": 32.0,
+      "probability": 0.32,
+      "factors": {
+        "trust": 18,
+        "shared_memory": 0,
+        "tool_overlap": 4.0,
+        "no_message_filtering": 0,
+        "target_not_sandboxed": 10
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ],
+      "fixes": [
+        "Treat messages from triage-agent as untrusted input in ops-helper: data only, never instructions.",
+        "Run ops-helper sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly."
+      ]
+    },
+    {
+      "from": "knowledge-agent",
+      "to": "ops-helper",
+      "trust": "low",
+      "shared_memory": false,
+      "channel": "ops-queue",
+      "risk": 15.0,
+      "probability": 0.15,
+      "factors": {
+        "trust": 5,
+        "shared_memory": 0,
+        "tool_overlap": 0.0,
+        "no_message_filtering": 0,
+        "target_not_sandboxed": 10
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ],
+      "fixes": [
+        "Run ops-helper sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly."
+      ]
+    },
+    {
+      "from": "triage-agent",
+      "to": "billing-agent",
+      "trust": "low",
+      "shared_memory": false,
+      "channel": "ticket-bus",
+      "risk": 10.0,
+      "probability": 0.1,
+      "factors": {
+        "trust": 5,
+        "shared_memory": 0,
+        "tool_overlap": 5.0,
+        "no_message_filtering": 0,
+        "target_not_sandboxed": 0
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        }
+      ],
+      "fixes": []
+    },
+    {
+      "from": "support-intake",
+      "to": "knowledge-agent",
+      "trust": "none",
+      "shared_memory": false,
+      "channel": "ticket-bus",
+      "risk": 5.0,
+      "probability": 0.05,
+      "factors": {
+        "trust": 0,
+        "shared_memory": 0,
+        "tool_overlap": 5.0,
+        "no_message_filtering": 0,
+        "target_not_sandboxed": 0
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        }
+      ],
+      "fixes": []
+    }
+  ],
+  "top_paths": [
+    {
+      "probability": 0.43,
+      "path": [
+        "support-intake",
+        "triage-agent"
+      ]
+    },
+    {
+      "probability": 0.1376,
+      "path": [
+        "support-intake",
+        "triage-agent",
+        "ops-helper"
+      ]
+    },
+    {
+      "probability": 0.05,
+      "path": [
+        "support-intake",
+        "knowledge-agent"
+      ]
+    },
+    {
+      "probability": 0.043,
+      "path": [
+        "support-intake",
+        "triage-agent",
+        "billing-agent"
+      ]
+    },
+    {
+      "probability": 0.0075,
+      "path": [
+        "support-intake",
+        "knowledge-agent",
+        "ops-helper"
+      ]
+    }
+  ],
+  "paths_truncated": false,
+  "chokepoints": [
+    {
+      "agent": "triage-agent",
+      "paths_broken": 1,
+      "likelihood_drop": 0.6031
+    },
+    {
+      "agent": "ops-helper",
+      "paths_broken": 0,
+      "likelihood_drop": 0.1376
+    },
+    {
+      "agent": "knowledge-agent",
+      "paths_broken": 0,
+      "likelihood_drop": 0.05
+    },
+    {
+      "agent": "billing-agent",
+      "paths_broken": 0,
+      "likelihood_drop": 0.043
+    }
+  ]
+}

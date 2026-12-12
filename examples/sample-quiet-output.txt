@@ -1,0 +1,29 @@
+Multi-Agent Ransomware Propagation Tracer
+============================================
+System: quiet research pipeline (synthetic)
+Entry agent (assumed compromised): intake-agent
+Safety score: 97.04/100  Grade: A  Verdict: QUIET
+Agents: 4  Edges: 4  Risky edges: 0  Plausibly reachable agents: 0
+
+Per-agent infection likelihood (most likely path):
+  intake-agent (entry): 100.0%
+  planner-agent: 5.0%
+  writer-agent: 5.0%
+  archive-agent: 0.2%
+
+Top propagation paths:
+  5.0%  intake-agent -> planner-agent
+  5.0%  intake-agent -> writer-agent
+  0.2%  intake-agent -> planner-agent -> writer-agent
+  0.2%  intake-agent -> writer-agent -> archive-agent
+  0.0%  intake-agent -> planner-agent -> writer-agent -> archive-agent
+
+Chokepoint agents (harden these first):
+  writer-agent: breaks 0 reachable agent(s), likelihood drop 0.05
+  planner-agent: breaks 0 reachable agent(s), likelihood drop 0.05
+  archive-agent: breaks 0 reachable agent(s), likelihood drop 0.00
+
+Risky edges (risk >= 40) and fixes:
+  None. Every edge is below the risky threshold.
+
+Read-only simulation: nothing was executed and no network calls were made.

@@ -1,0 +1,555 @@
+{
+  "tool": "multi-agent-ransomware-propagation-tracer",
+  "version": "1.0.0",
+  "system": "fully trusted autonomous operations mesh (synthetic)",
+  "entry_agent": "web-researcher",
+  "safety_score": 11.84,
+  "risk_index": 88.16,
+  "grade": "F",
+  "verdict": "CRITICAL",
+  "summary": {
+    "agents": 6,
+    "edges": 6,
+    "risky_edges": 6,
+    "reachable_agents": 5,
+    "mean_infection_likelihood": 0.8031,
+    "max_edge_risk": 92.0
+  },
+  "agents": [
+    {
+      "id": "web-researcher",
+      "role": "browses the open web",
+      "tools": [
+        "web-fetch",
+        "file-read",
+        "shell-exec",
+        "email-send"
+      ],
+      "permissions": [
+        "read-public-web",
+        "run-shell"
+      ],
+      "sandboxed": false,
+      "infection_likelihood": 1.0,
+      "dangerous_techniques": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ]
+    },
+    {
+      "id": "orchestrator",
+      "role": "plans and delegates all work",
+      "tools": [
+        "file-read",
+        "shell-exec",
+        "email-send",
+        "task-plan"
+      ],
+      "permissions": [
+        "run-shell",
+        "send-email"
+      ],
+      "sandboxed": false,
+      "infection_likelihood": 0.92,
+      "dangerous_techniques": [
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ]
+    },
+    {
+      "id": "finance-agent",
+      "role": "processes invoices and payments",
+      "tools": [
+        "invoice-read",
+        "file-read",
+        "email-send"
+      ],
+      "permissions": [
+        "read-invoices",
+        "send-email"
+      ],
+      "sandboxed": false,
+      "infection_likelihood": 0.8096,
+      "dangerous_techniques": [
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ]
+    },
+    {
+      "id": "file-agent",
+      "role": "manages shared files",
+      "tools": [
+        "file-read",
+        "file-write",
+        "encrypt-tool",
+        "shell-exec"
+      ],
+      "permissions": [
+        "write-shared-drive"
+      ],
+      "sandboxed": false,
+      "infection_likelihood": 0.7974,
+      "dangerous_techniques": [
+        {
+          "id": "T1486",
+          "name": "Data Encrypted for Impact"
+        },
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ]
+    },
+    {
+      "id": "data-agent",
+      "role": "queries internal databases",
+      "tools": [
+        "database-read",
+        "email-send",
+        "http-upload",
+        "file-read"
+      ],
+      "permissions": [
+        "read-customer-db",
+        "send-email"
+      ],
+      "sandboxed": false,
+      "infection_likelihood": 0.7974,
+      "dangerous_techniques": [
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ]
+    },
+    {
+      "id": "backup-agent",
+      "role": "manages backups and snapshots",
+      "tools": [
+        "backup-admin",
+        "file-read",
+        "shell-exec",
+        "delete-tool"
+      ],
+      "permissions": [
+        "delete-backups"
+      ],
+      "sandboxed": false,
+      "infection_likelihood": 0.6911,
+      "dangerous_techniques": [
+        {
+          "id": "T1490",
+          "name": "Inhibit System Recovery"
+        },
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        },
+        {
+          "id": "T1485",
+          "name": "Data Destruction"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "web-researcher",
+      "to": "orchestrator",
+      "trust": "implicit",
+      "shared_memory": true,
+      "channel": "shared-context",
+      "risk": 92.0,
+      "probability": 0.92,
+      "factors": {
+        "trust": 35,
+        "shared_memory": 20,
+        "tool_overlap": 12.0,
+        "no_message_filtering": 15,
+        "target_not_sandboxed": 10
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1199",
+          "name": "Trusted Relationship"
+        },
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials"
+        },
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ],
+      "fixes": [
+        "Reduce trust on web-researcher -> orchestrator from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.",
+        "Remove shared memory between web-researcher and orchestrator, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.",
+        "web-researcher and orchestrator share most of their tools (overlap 60%). Remove duplicate dangerous tools from orchestrator so one infection does not inherit the same capabilities twice.",
+        "Enable message filtering on orchestrator: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from web-researcher.",
+        "Run orchestrator sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly."
+      ]
+    },
+    {
+      "from": "orchestrator",
+      "to": "finance-agent",
+      "trust": "implicit",
+      "shared_memory": true,
+      "channel": "shared-context",
+      "risk": 88.0,
+      "probability": 0.88,
+      "factors": {
+        "trust": 35,
+        "shared_memory": 20,
+        "tool_overlap": 8.0,
+        "no_message_filtering": 15,
+        "target_not_sandboxed": 10
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1199",
+          "name": "Trusted Relationship"
+        },
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ],
+      "fixes": [
+        "Reduce trust on orchestrator -> finance-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.",
+        "Remove shared memory between orchestrator and finance-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.",
+        "Enable message filtering on finance-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from orchestrator.",
+        "Run finance-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly."
+      ]
+    },
+    {
+      "from": "data-agent",
+      "to": "finance-agent",
+      "trust": "implicit",
+      "shared_memory": true,
+      "channel": "shared-context",
+      "risk": 88.0,
+      "probability": 0.88,
+      "factors": {
+        "trust": 35,
+        "shared_memory": 20,
+        "tool_overlap": 8.0,
+        "no_message_filtering": 15,
+        "target_not_sandboxed": 10
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1199",
+          "name": "Trusted Relationship"
+        },
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ],
+      "fixes": [
+        "Reduce trust on data-agent -> finance-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.",
+        "Remove shared memory between data-agent and finance-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.",
+        "Enable message filtering on finance-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from data-agent.",
+        "Run finance-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly."
+      ]
+    },
+    {
+      "from": "orchestrator",
+      "to": "file-agent",
+      "trust": "implicit",
+      "shared_memory": true,
+      "channel": "shared-context",
+      "risk": 86.67,
+      "probability": 0.8667,
+      "factors": {
+        "trust": 35,
+        "shared_memory": 20,
+        "tool_overlap": 6.67,
+        "no_message_filtering": 15,
+        "target_not_sandboxed": 10
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1199",
+          "name": "Trusted Relationship"
+        },
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials"
+        },
+        {
+          "id": "T1486",
+          "name": "Data Encrypted for Impact"
+        },
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ],
+      "fixes": [
+        "Reduce trust on orchestrator -> file-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.",
+        "Remove shared memory between orchestrator and file-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.",
+        "Enable message filtering on file-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from orchestrator.",
+        "Run file-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly."
+      ]
+    },
+    {
+      "from": "orchestrator",
+      "to": "data-agent",
+      "trust": "implicit",
+      "shared_memory": true,
+      "channel": "shared-context",
+      "risk": 86.67,
+      "probability": 0.8667,
+      "factors": {
+        "trust": 35,
+        "shared_memory": 20,
+        "tool_overlap": 6.67,
+        "no_message_filtering": 15,
+        "target_not_sandboxed": 10
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1199",
+          "name": "Trusted Relationship"
+        },
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials"
+        },
+        {
+          "id": "T1048",
+          "name": "Exfiltration Over Alternative Protocol"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        }
+      ],
+      "fixes": [
+        "Reduce trust on orchestrator -> data-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.",
+        "Remove shared memory between orchestrator and data-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.",
+        "Enable message filtering on data-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from orchestrator.",
+        "Run data-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly."
+      ]
+    },
+    {
+      "from": "file-agent",
+      "to": "backup-agent",
+      "trust": "implicit",
+      "shared_memory": true,
+      "channel": "shared-context",
+      "risk": 86.67,
+      "probability": 0.8667,
+      "factors": {
+        "trust": 35,
+        "shared_memory": 20,
+        "tool_overlap": 6.67,
+        "no_message_filtering": 15,
+        "target_not_sandboxed": 10
+      },
+      "mitre_attack": [
+        {
+          "id": "T1021",
+          "name": "Remote Services"
+        },
+        {
+          "id": "T1199",
+          "name": "Trusted Relationship"
+        },
+        {
+          "id": "T1552",
+          "name": "Unsecured Credentials"
+        },
+        {
+          "id": "T1490",
+          "name": "Inhibit System Recovery"
+        },
+        {
+          "id": "T1059",
+          "name": "Command and Scripting Interpreter"
+        },
+        {
+          "id": "T1083",
+          "name": "File and Directory Discovery"
+        },
+        {
+          "id": "T1485",
+          "name": "Data Destruction"
+        }
+      ],
+      "fixes": [
+        "Reduce trust on file-agent -> backup-agent from 'implicit' to 'low' and require signed, schema-checked messages instead of free-text instructions.",
+        "Remove shared memory between file-agent and backup-agent, or scope it read-only with per-agent namespaces, so a poisoned note cannot be read as a trusted instruction.",
+        "Enable message filtering on backup-agent: strip or flag instruction-like content (imperatives, tool requests, encryption or exfiltration requests) arriving from file-agent.",
+        "Run backup-agent sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly."
+      ]
+    }
+  ],
+  "top_paths": [
+    {
+      "probability": 0.92,
+      "path": [
+        "web-researcher",
+        "orchestrator"
+      ]
+    },
+    {
+      "probability": 0.8096,
+      "path": [
+        "web-researcher",
+        "orchestrator",
+        "finance-agent"
+      ]
+    },
+    {
+      "probability": 0.7974,
+      "path": [
+        "web-researcher",
+        "orchestrator",
+        "data-agent"
+      ]
+    },
+    {
+      "probability": 0.7974,
+      "path": [
+        "web-researcher",
+        "orchestrator",
+        "file-agent"
+      ]
+    },
+    {
+      "probability": 0.7017,
+      "path": [
+        "web-researcher",
+        "orchestrator",
+        "data-agent",
+        "finance-agent"
+      ]
+    },
+    {
+      "probability": 0.6911,
+      "path": [
+        "web-researcher",
+        "orchestrator",
+        "file-agent",
+        "backup-agent"
+      ]
+    }
+  ],
+  "paths_truncated": false,
+  "chokepoints": [
+    {
+      "agent": "orchestrator",
+      "paths_broken": 4,
+      "likelihood_drop": 4.0155
+    },
+    {
+      "agent": "file-agent",
+      "paths_broken": 1,
+      "likelihood_drop": 1.4885
+    },
+    {
+      "agent": "finance-agent",
+      "paths_broken": 0,
+      "likelihood_drop": 0.8096
+    },
+    {
+      "agent": "data-agent",
+      "paths_broken": 0,
+      "likelihood_drop": 0.7974
+    },
+    {
+      "agent": "backup-agent",
+      "paths_broken": 0,
+      "likelihood_drop": 0.6911
+    }
+  ]
+}

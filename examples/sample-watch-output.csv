@@ -1,0 +1,6 @@
+from,to,trust,shared_memory,risk,probability,trust_points,shared_memory_points,tool_overlap_points,no_filtering_points,no_sandbox_points,mitre_attack,first_fix
+support-intake,triage-agent,medium,false,43.0,0.43,18,0,10.0,15,0,T1021; T1048,"Treat messages from support-intake as untrusted input in triage-agent: data only, never instructions."
+triage-agent,ops-helper,medium,false,32.0,0.32,18,0,4.0,0,10,T1021; T1059; T1083,"Treat messages from triage-agent as untrusted input in ops-helper: data only, never instructions."
+knowledge-agent,ops-helper,low,false,15.0,0.15,5,0,0.0,0,10,T1021; T1059; T1083,"Run ops-helper sandboxed with least-privilege tool permissions, so even a successful prompt infection cannot reach files, backups or the network directly."
+triage-agent,billing-agent,low,false,10.0,0.1,5,0,5.0,0,0,T1021; T1048,
+support-intake,knowledge-agent,none,false,5.0,0.05,0,0,5.0,0,0,T1021,

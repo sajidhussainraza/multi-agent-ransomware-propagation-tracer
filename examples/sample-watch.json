@@ -1,0 +1,37 @@
+{
+  "name": "support desk agent mesh (synthetic)",
+  "entry_agent": "support-intake",
+  "agents": [
+    {"id": "support-intake", "role": "reads incoming support tickets",
+     "tools": ["ticket-read", "summarise", "email-send"],
+     "permissions": ["read-tickets"], "sandboxed": true,
+     "message_filtering": false},
+    {"id": "triage-agent", "role": "classifies and routes tickets",
+     "tools": ["ticket-read", "classify", "email-send"],
+     "permissions": ["read-tickets", "send-email"], "sandboxed": true,
+     "message_filtering": false},
+    {"id": "knowledge-agent", "role": "searches the help centre",
+     "tools": ["search", "summarise"], "permissions": ["read-knowledge-base"],
+     "sandboxed": true, "message_filtering": true},
+    {"id": "ops-helper", "role": "runs approved maintenance commands",
+     "tools": ["shell-exec", "file-read", "ticket-read"],
+     "permissions": ["run-approved-commands"], "sandboxed": false,
+     "message_filtering": true},
+    {"id": "billing-agent", "role": "answers invoice questions",
+     "tools": ["invoice-read", "email-send"],
+     "permissions": ["read-invoices", "send-email"], "sandboxed": true,
+     "message_filtering": true}
+  ],
+  "edges": [
+    {"from": "support-intake", "to": "triage-agent", "trust": "medium",
+     "shared_memory": false, "message_filtering": false, "channel": "ticket-bus"},
+    {"from": "support-intake", "to": "knowledge-agent", "trust": "none",
+     "shared_memory": false, "message_filtering": true, "channel": "ticket-bus"},
+    {"from": "triage-agent", "to": "ops-helper", "trust": "medium",
+     "shared_memory": false, "message_filtering": true, "channel": "ops-queue"},
+    {"from": "triage-agent", "to": "billing-agent", "trust": "low",
+     "shared_memory": false, "message_filtering": true, "channel": "ticket-bus"},
+    {"from": "knowledge-agent", "to": "ops-helper", "trust": "low",
+     "shared_memory": false, "message_filtering": true, "channel": "ops-queue"}
+  ]
+}
