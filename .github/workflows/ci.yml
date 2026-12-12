@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile check (no syntax errors)
+        run: python -m py_compile multi_agent_ransomware_propagation_tracer.py tests/test_multi_agent_ransomware_propagation_tracer.py tests/run_tests.py
+
+      - name: Show CLI help (smoke test)
+        run: python multi_agent_ransomware_propagation_tracer.py --help
+
+      - name: Run test suite
+        run: python tests/run_tests.py
